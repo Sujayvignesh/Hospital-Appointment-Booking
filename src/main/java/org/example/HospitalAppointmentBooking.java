@@ -1,17 +1,34 @@
+package org.example;
+
 public class HospitalAppointmentBooking {
 
     public static void main(String[] args) {
 
         long startTime = System.nanoTime();
 
-        System.out.println("Hospital Appointment Booking System");
-        System.out.println("Application started successfully!");
-        System.out.println("JDK Tooling Setup: Completed.");
+        Patient patient = new Patient("Arun", 25, "P101");
+
+        Doctor doctor = new Doctor(
+                "Dr. Kumar", 40, "Cardiology"
+        );
+
+        // Polymorphism: interface reference to implementation object
+        AppointmentOperations service =
+                new HospitalAppointmentService();
+
+        service.bookAppointment(patient, doctor);
+        service.displayAppointments();
+
+        System.out.println("Patient Role: " + patient.getRole());
+        System.out.println("Doctor Role: " + doctor.getRole());
 
         long endTime = System.nanoTime();
 
-        double executionTime = (endTime - startTime) / 1_000_000.0;
+        double executionTimeMs = (endTime - startTime) / 1_000_000.0;
 
-        System.out.println("Execution Time: " + executionTime + " ms");
+        System.out.printf(
+                "Execution Time: %.3f ms%n",
+                executionTimeMs
+        );
     }
 }

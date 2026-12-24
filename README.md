@@ -1,41 +1,20 @@
+## Execution Time
 
-# Hospital Appointment Booking
+The application execution time was measured using
+`System.nanoTime()`.
 
-## Project Overview
-A Java-based Hospital Appointment Booking project created to practise JDK tooling, Maven configuration and Git tracking.
+Measured Execution Time: **7.385 ms**
 
-## Technologies
-- Java 25
-- Maven
-- IntelliJ IDEA
-- JUnit 5
-- Git and GitHub
-- GitHub Actions
+## OOP Concepts Demonstrated
 
-## Features
-- Java main entry point
-- Application startup message
-- Execution time measurement
-- Automated unit tests
+- **Inheritance:** Patient and Doctor extend Person.
+- **Encapsulation:** Private fields with public getter methods.
+- **Polymorphism:** Method overriding and interface reference.
+- **Abstraction:** Person abstract class and AppointmentOperations interface.
 
-## Testing
-JUnit 5 tests verify application name and appointment status.
+## Design Notes
 
-Run tests using:
-
-```bash
-mvn clean test
-```
-
-## Performance Measurement
-Execution time: [Enter your measured time in milliseconds]
-
-## Automation
-GitHub Actions runs Maven tests automatically on every push and pull request to the main branch.
-
-## Project Status
-- Maven configured
-- JDK setup completed
-- Git tracking configured
-- Unit tests created
-- GitHub Actions workflow configured
+- HospitalAppointmentService handles appointment booking.
+- Input validation prevents invalid patient and doctor details.
+- IllegalArgumentException handles invalid inputs.
+- JUnit tests cover valid and invalid scenarios.
