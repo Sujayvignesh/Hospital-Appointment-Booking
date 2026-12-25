@@ -2,7 +2,7 @@
 package org.example;
 
 import java.time.LocalDateTime;
-
+import java.util.Objects;
 public class Appointment {
 
     private final String patientName;
@@ -41,5 +41,19 @@ public class Appointment {
 
     public LocalDateTime getAppointmentTime() {
         return appointmentTime;
+    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Appointment other)) return false;
+
+        return Objects.equals(patientName, other.patientName)
+                && Objects.equals(doctorName, other.doctorName)
+                && Objects.equals(appointmentTime, other.appointmentTime);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(patientName, doctorName, appointmentTime);
     }
 }

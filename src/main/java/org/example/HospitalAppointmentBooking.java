@@ -1,34 +1,61 @@
 package org.example;
 
+import java.time.LocalDateTime;
+
 public class HospitalAppointmentBooking {
 
     public static void main(String[] args) {
 
         long startTime = System.nanoTime();
 
-        Patient patient = new Patient("Arun", 25, "P101");
+        HospitalCollectionService service =
+                new HospitalCollectionService();
 
-        Doctor doctor = new Doctor(
-                "Dr. Kumar", 40, "Cardiology"
+        // MAP: Register and find patients
+        Patient patient = new Patient("Arun", 25, "P101");
+        service.registerPatient(patient);
+
+        System.out.println("Patient Found: "
+                + service.findPatient("P101").getName());
+
+        // SET: Store unique specializations
+        service.addSpecialization("Cardiology");
+        service.addSpecialization("Neurology");
+        service.addSpecialization("Cardiology");
+
+        System.out.println("Unique Specializations: "
+                + service.getSpecializations());
+
+        // SORTED LIST: Store appointments by time
+        Appointment later = new Appointment(
+                "Arun", "Dr. Kumar",
+                LocalDateTime.now().plusDays(3)
         );
 
-        // Polymorphism: interface reference to implementation object
-        AppointmentOperations service =
-                new HospitalAppointmentService();
+        Appointment earlier = new Appointment(
+                "Ravi", "Dr. Priya",
+                LocalDateTime.now().plusDays(1)
+        );
 
-        service.bookAppointment(patient, doctor);
-        service.displayAppointments();
+        service.addAppointment(later);
+        service.addAppointment(earlier);
 
-        System.out.println("Patient Role: " + patient.getRole());
-        System.out.println("Doctor Role: " + doctor.getRole());
+        System.out.println("Appointments Sorted by Time:");
+
+        for (Appointment appointment :
+                service.getAppointmentsSortedByTime()) {
+
+            System.out.println(
+                    appointment.getPatientName() + " - "
+                            + appointment.getAppointmentTime()
+            );
+        }
 
         long endTime = System.nanoTime();
 
-        double executionTimeMs = (endTime - startTime) / 1_000_000.0;
+        double executionTime =
+                (endTime - startTime) / 1_000_000.0;
 
-        System.out.printf(
-                "Execution Time: %.3f ms%n",
-                executionTimeMs
-        );
+        System.out.printf("Execution Time: %.3f ms%n", executionTime);
     }
 }

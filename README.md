@@ -1,20 +1,43 @@
-## Execution Time
+## Day 10 - Collections Framework API
 
-The application execution time was measured using
-`System.nanoTime()`.
+### Collections Implemented
 
-Measured Execution Time: **7.385 ms**
+- Map: HashMap-based generic patient repository.
+- Set: LinkedHashSet-based unique specialization storage.
+- Sorted List: ArrayList-based appointment scheduling.
 
-## OOP Concepts Demonstrated
+### Features
 
-- **Inheritance:** Patient and Doctor extend Person.
-- **Encapsulation:** Private fields with public getter methods.
-- **Polymorphism:** Method overriding and interface reference.
-- **Abstraction:** Person abstract class and AppointmentOperations interface.
+- Custom generic repository interface.
+- Patient lookup by ID.
+- Duplicate specialization prevention.
+- Automatic appointment sorting by date and time.
+- Input validation and exception handling.
+- JUnit tests for normal and edge cases.
 
-## Design Notes
+### Execution Time
 
-- HospitalAppointmentService handles appointment booking.
-- Input validation prevents invalid patient and doctor details.
-- IllegalArgumentException handles invalid inputs.
-- JUnit tests cover valid and invalid scenarios.
+Measured execution time: **15.330 ms**
+
+### Run the Application
+
+Open the project in IntelliJ IDEA and run:
+
+`mvn clean compile exec:java`
+
+Maven must be installed or available through the IDE.
+
+### Run Tests
+
+`mvn clean test`
+## Run the Project
+
+### Requirements
+- Java JDK 25 or later
+- No separate Maven installation required
+
+### Run with One Command
+
+Windows:
+```powershell
+.\mvnw.cmd clean compile exec:java
