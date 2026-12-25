@@ -1,0 +1,58 @@
+package org.example;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(AppointmentController.class)
+class AppointmentControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void healthEndpointShouldWork() throws Exception {
+        mockMvc.perform(get("/api/appointments/health"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                        "Hospital Appointment API is running!"
+                ));
+    }
+
+    @Test
+    void getAppointmentsShouldReturnResults() throws Exception {
+        mockMvc.perform(get("/api/appointments")
+                        .param("patientName", "Arun"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").exists());
+    }
+
+    @Test
+    void blankPatientNameShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/appointments")
+                        .param("patientName", " "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Bad Request"));
+    }
+
+    @Test
+    void createAppointmentShouldRejectInvalidRequest() throws Exception {
+        String request = """
+                {
+                    "patientName": "",
+                    "doctorName": "Dr. Kumar",
+                    "appointmentTime": "2027-01-01T10:00:00"
+                }
+                """;
+
+        mockMvc.perform(post("/api/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isBadRequest());
+    }
+}
