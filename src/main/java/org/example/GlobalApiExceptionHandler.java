@@ -33,4 +33,17 @@ public class GlobalApiExceptionHandler {
                         "message", "An unexpected error occurred."
                 ));
     }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleConflict(
+            IllegalStateException exception) {
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "error", "Conflict",
+                        "message", exception.getMessage()
+                ));
+    }
+
 }
