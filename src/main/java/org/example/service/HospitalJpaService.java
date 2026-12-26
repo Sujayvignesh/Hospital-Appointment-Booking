@@ -1,3 +1,4 @@
+
 package org.example.service;
 
 import org.example.entity.PatientEntity;
@@ -6,6 +7,7 @@ import org.example.entity.AppointmentEntity;
 import org.example.repository.PatientRepository;
 import org.example.repository.DoctorRepository;
 import org.example.repository.AppointmentRepository;
+import org.example.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,12 +58,12 @@ public class HospitalJpaService {
 
         PatientEntity patient = patientRepository.findById(patientId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResourceNotFoundException(
                                 "Patient not found."));
 
         DoctorEntity doctor = doctorRepository.findById(doctorId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResourceNotFoundException(
                                 "Doctor not found."));
 
         return appointmentRepository.save(
@@ -73,6 +75,11 @@ public class HospitalJpaService {
     public List<AppointmentEntity> getPatientAppointments(
             Long patientId) {
 
+        if (!patientRepository.existsById(patientId)) {
+            throw new ResourceNotFoundException(
+                    "Patient not found.");
+        }
+
         return appointmentRepository
                 .findAppointmentsByPatientId(patientId);
     }
@@ -82,6 +89,11 @@ public class HospitalJpaService {
             Long doctorId,
             LocalDateTime startTime,
             LocalDateTime endTime) {
+
+        if (!doctorRepository.existsById(doctorId)) {
+            throw new ResourceNotFoundException(
+                    "Doctor not found.");
+        }
 
         if (startTime == null || endTime == null ||
                 startTime.isAfter(endTime)) {
