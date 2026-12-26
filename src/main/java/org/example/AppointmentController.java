@@ -1,3 +1,4 @@
+
 package org.example;
 
 import org.springframework.web.bind.annotation.*;
@@ -6,6 +7,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/appointments")
 public class AppointmentController {
+
+    private final AppointmentBookingService bookingService;
+
+    public AppointmentController(AppointmentBookingService bookingService) {
+        this.bookingService = bookingService;
+    }
 
     @GetMapping("/health")
     public String health() {
@@ -18,11 +25,13 @@ public class AppointmentController {
             @RequestParam(required = false) String doctorName) {
 
         if (patientName != null && patientName.isBlank()) {
-            throw new IllegalArgumentException("Patient name cannot be blank.");
+            throw new IllegalArgumentException(
+                    "Patient name cannot be blank.");
         }
 
         if (doctorName != null && doctorName.isBlank()) {
-            throw new IllegalArgumentException("Doctor name cannot be blank.");
+            throw new IllegalArgumentException(
+                    "Doctor name cannot be blank.");
         }
 
         return List.of(
@@ -39,18 +48,20 @@ public class AppointmentController {
     @PostMapping
     public String createAppointment(@RequestBody AppointmentRequest request) {
 
-        if (request == null ||
-                request.patientName() == null ||
-                request.patientName().isBlank() ||
-                request.doctorName() == null ||
-                request.doctorName().isBlank() ||
-                request.appointmentTime() == null ||
-                !request.appointmentTime().isAfter(java.time.LocalDateTime.now())) {
-
-            throw new IllegalArgumentException("Invalid appointment details.");
+        if (request == null) {
+            throw new IllegalArgumentException(
+                    "Invalid appointment details.");
         }
 
+        Appointment appointment = new Appointment(
+                request.patientName(),
+                request.doctorName(),
+                request.appointmentTime()
+        );
+
+        bookingService.bookAppointment(appointment);
+
         return "Appointment created successfully for "
-                + request.patientName();
+                + appointment.getPatientName();
     }
 }

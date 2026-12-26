@@ -1,8 +1,10 @@
+
 package org.example;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -10,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(AppointmentController.class)
+@Import(AppointmentBookingService.class)
 class AppointmentControllerTest {
 
     @Autowired
@@ -46,7 +49,7 @@ class AppointmentControllerTest {
                 {
                     "patientName": "",
                     "doctorName": "Dr. Kumar",
-                    "appointmentTime": "2027-01-01T10:00:00"
+                    "appointmentTime": "2099-01-01T10:00:00"
                 }
                 """;
 
@@ -54,5 +57,35 @@ class AppointmentControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void duplicateDoctorAppointmentShouldReturnConflict() throws Exception {
+        String firstRequest = """
+                {
+                    "patientName": "Arun",
+                    "doctorName": "Dr. Kumar",
+                    "appointmentTime": "2099-01-01T10:00:00"
+                }
+                """;
+
+        String secondRequest = """
+                {
+                    "patientName": "Ravi",
+                    "doctorName": "Dr. Kumar",
+                    "appointmentTime": "2099-01-01T10:00:00"
+                }
+                """;
+
+        mockMvc.perform(post("/api/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(firstRequest))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(secondRequest))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("Conflict"));
     }
 }
